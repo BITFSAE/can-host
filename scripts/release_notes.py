@@ -69,26 +69,22 @@ def main(argv: list[str] | None = None) -> int:
     parser.add_argument("--json-output", required=True, help="更新弹窗使用的条目 JSON")
     args = parser.parse_args(argv)
 
+    raw_version = args.version.strip().lstrip("vV")
     version = notes_source.base_version(args.version)
-    if not version:
+    if not raw_version or not version:
         raise SystemExit(f"无法识别的版本号：{args.version}")
     changelog = Path(args.changelog)
     text = changelog.read_text(encoding="utf-8") if changelog.exists() else ""
-    section = next(
-        (item for item in notes_source.release_sections(text)
-         if str(item["version"]) == version),
-        None,
-    )
-    notes = [str(note) for note in (section or {}).get("notes") or []]
-    date = notes_source.release_date_for_version(text, version) if text else ""
-    heading = f"# BITFSAE CAN Host {version}" + (f" · {date}" if date else "")
+    notes = notes_source.notes_for_version(text, raw_version) if text else []
+    date = notes_source.release_date_for_version(text, raw_version) if text else ""
+    heading = f"# BITFSAE CAN Host {raw_version}" + (f" · {date}" if date else "")
     if notes:
         body = "\n".join(f"- {note}" for note in notes)
     else:
         # 宁愿在 Release 里说清楚，也不要发布一份没有内容的说明。
         print(f"warning: CHANGELOG.md 中没有 {version} 的条目", file=sys.stderr)
         body = "- 本版本没有登记面向用户的变更条目，请以提交记录为准。"
-    markdown = f"{heading}\n\n## 本次更新\n\n{body}\n\n{_app_links(version)}"
+    markdown = f"{heading}\n\n## 本次更新\n\n{body}\n\n{_app_links(raw_version)}"
 
     Path(args.output).write_text(markdown, encoding="utf-8")
     Path(args.json_output).write_text(

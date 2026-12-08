@@ -194,6 +194,27 @@ class ReleaseNotesScriptTest(unittest.TestCase):
             self.assertEqual(json.loads(payload.read_text(encoding="utf-8")),
                              ["新增遥测数据模拟页面。", "修复 macOS 检查更新报证书错误。"])
 
+    def test_generates_prerelease_links_with_base_changelog_notes(self) -> None:
+        with tempfile.TemporaryDirectory() as directory:
+            work = Path(directory)
+            changelog = work / "CHANGELOG.md"
+            changelog.write_text(CHANGELOG, encoding="utf-8")
+            markdown = work / "notes.md"
+            payload = work / "notes.json"
+            result = subprocess.run(
+                [sys.executable, str(SCRIPTS_DIR / "release_notes.py"),
+                 "--version", "v0.9.5-beta1", "--changelog", str(changelog),
+                 "--output", str(markdown), "--json-output", str(payload)],
+                capture_output=True, text=True, encoding="utf-8", errors="replace", cwd=str(ROOT),
+            )
+            self.assertEqual(result.returncode, 0, result.stderr)
+            text = markdown.read_text(encoding="utf-8")
+            self.assertIn("# BITFSAE CAN Host 0.9.5-beta1 · 2026-09-13", text)
+            self.assertIn("BITFSAE_CAN_Host_v0.9.5-beta1_setup.exe", text)
+            self.assertIn("BITFSAE_CAN_Host_macOS_arm64_v0.9.5-beta1.dmg", text)
+            self.assertEqual(json.loads(payload.read_text(encoding="utf-8")),
+                             ["新增遥测数据模拟页面。", "修复 macOS 检查更新报证书错误。"])
+
 
 if __name__ == "__main__":
     unittest.main()

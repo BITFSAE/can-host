@@ -39,7 +39,7 @@ mkdir -p "$PROJECT_ROOT/release"
 # 说明文件放在 build/ 下：release/ 只允许出现更新器认识的发布附件。
 NOTES_DIR="$PROJECT_ROOT/build/release-notes"
 mkdir -p "$NOTES_DIR"
-if [[ "$LABEL_BASE" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+if [[ "$LABEL_BASE" =~ ^[0-9]+\.[0-9]+\.[0-9]+(-[0-9A-Za-z][0-9A-Za-z.-]*)?$ ]]; then
   "$PYTHON" "$PROJECT_ROOT/scripts/set_version.py" "$LABEL_BASE"
   "$PYTHON" "$PROJECT_ROOT/scripts/release_notes.py" \
     --version "$LABEL_BASE" \

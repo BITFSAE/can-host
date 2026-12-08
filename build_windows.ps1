@@ -47,9 +47,9 @@ try {
     $NotesDir = Join-Path $ProjectRoot "build\release-notes"
     New-Item -ItemType Directory -Force -Path $NotesDir | Out-Null
 
-    # 写版本号、随包更新说明和版本历史；非 vX.Y.Z 标签（手动触发的短 SHA）
+    # 写版本号、随包更新说明和版本历史；非 vX.Y.Z[-pre] 标签（手动触发的短 SHA）
     # 跳过写入，避免把构建号当成版本号嵌进程序。
-    if ($Label -match '^\d+\.\d+\.\d+$') {
+    if ($Label -match '^\d+\.\d+\.\d+(?:-[0-9A-Za-z][0-9A-Za-z.-]*)?$') {
         & $Python (Join-Path $ProjectRoot "scripts\set_version.py") $Label
         if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
         & $Python (Join-Path $ProjectRoot "scripts\release_notes.py") `
