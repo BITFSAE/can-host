@@ -1,5 +1,12 @@
 # 进度与待办
 
+## 2026-12-09 v0.9.35-beta1 预发布完成
+
+- 发布代码为 `7917822`，标记为 Pre-release。安装包见 [GitHub](https://github.com/BITFSAE/can-host/releases/tag/v0.9.35-beta1) 和 [CNB](https://cnb.cool/totok22/can-host/-/releases/tag/v0.9.35-beta1)。
+- 主分支 Windows 单元测试通过（Run `48110539110`）。[发布流水线](https://github.com/BITFSAE/can-host/actions/runs/48110842180) 在 Windows 和 macOS 各运行 816 项测试，分别跳过 5 项和 4 项平台/外部仓库测试；双平台均写入随包版本说明（3 条）并通过打包自检与签名校验。
+- GitHub 与 CNB 均有 7 个附件，大小一致；GitHub 的 3 份 `.sha256` 校验文件与附件摘要一致。CNB 更新频道 `cnb-update/latest.json` 已刷新并标记 `prerelease: true`，流水线匿名校验 10 个发布的 70 个附件，失败 0 个。
+- 本机因同级 `../vehicle-interfaces` 中 `Vehicle_CanA.dbc` 与 `_candbpp_gbk` 黄金文件未同步，816 项中该 1 项失败，其余 814 项通过、1 项平台跳过。双平台原生窗口的新配色/拆分样式表、已安装版从 `v0.9.34` 勾选 Pre-release 更新到 `v0.9.35-beta1` 以及实体 PCAN 现场联调仍待实机验证。
+
 ## 2026-11-05 告警开关写入拒绝提示
 
 - 根据主控应答区分写入条件、基础保护限制和其他参数错误。CAN 命令和主控保护规则保持原样。
